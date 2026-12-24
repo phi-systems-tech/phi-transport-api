@@ -404,6 +404,7 @@ Policy:
 - `event.floor.updated`
 - `event.room.removed`
 - `event.room.updated`
+- `event.scene.removed`
 
 Runtime incidents:
 - `event.error` is the generic transport topic for incident-bearing runtime events
@@ -1088,6 +1089,7 @@ of work.
 | `event.floor.updated` | `floor:object` | none |
 | `event.room.removed` | `room:object` | none |
 | `event.room.updated` | `room:object` | none |
+| `event.scene.removed` | `sceneId:int` | none |
 
 ### 6.4.3.0 `event.instance.changed` and what an event may carry
 
@@ -1119,6 +1121,26 @@ Clients are expected to apply this through the same code path they apply the
 hello with. The reason is practical: a client that only learns the house on
 connect keeps warning that no house location is set after an admin has just set
 one, and keeps reading schedules on a clock that has since been changed.
+
+`event.scene.removed` is emitted once for each scene that is gone: the adapter
+removed it, a full snapshot no longer contains it, or the adapter itself was
+removed.
+
+### 6.4.3.0a Adapter secrets
+
+An adapter object's secrets are `user`, `appKey` and every `metaAdapter` key
+whose factory schema field is of type Password or flagged Secret; the password
+itself is never sent. Every adapter object names the secrets that are set in
+`secretsSet`.
+
+- The values are present only in answers to the owner, an admin, an account with
+  CanManageAdapters and `TrustedLocal` callers (such as the local CLI).
+  Everybody else gets the object without those keys.
+- Events never carry them, for anybody. A client that needs the values reads
+  `cmd.adapters.list` again after an adapter event.
+- While a plugin has not announced itself its schema is unknown, and callers
+  without access get only the boolean `metaAdapter` keys.
+- `cmd.adapter.update` keeps the stored value of every key it does not name.
 
 ### 6.4.3.1 Channel `metaAdapter` conventions (v1)
 
