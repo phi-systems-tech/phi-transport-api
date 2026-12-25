@@ -45,7 +45,7 @@ namespace phicore::transport {
 // and stays put for a packaging, test or documentation release. Tying it to the
 // package version would make every patch invalidate every installed transport,
 // which is the opposite of what a source API is for.
-inline constexpr const char *kTransportApiVersion = "2.2.0";
+inline constexpr const char *kTransportApiVersion = "2.3.0";
 
 /// Symbols phi-core resolves in a transport plugin, in this order.
 inline constexpr const char *kApiVersionSymbol = "phi_transport_api_version";

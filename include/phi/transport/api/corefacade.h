@@ -37,6 +37,12 @@ struct CallerIdentity {
     std::string_view sessionToken;
     /// Client identifier the session was issued for, when the transport tracks one.
     std::string_view clientId;
+    /// Textual IP address of the remote end (2.3.0), set whatever the kind -
+    /// a login is Anonymous and still comes from somewhere. Empty when the
+    /// transport has none (unix socket, in-process caller). Core counts failed
+    /// logins per address, so it must be the address the transport established,
+    /// never one the client chose.
+    std::string_view peerAddress;
 };
 
 class CoreFacade

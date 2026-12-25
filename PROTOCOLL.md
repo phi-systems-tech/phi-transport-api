@@ -1413,8 +1413,14 @@ for the same reason the plugin type stopped being one (F-40).
 | `Session` | A client the transport authenticated. `sessionToken` names the session core issued; `clientId` is the client it was issued for. |
 | `TrustedLocal` | A channel whose access is the credential - a unix socket whose permissions decide who may connect. The transport asserts this and is responsible for it being true. |
 
+Beside the kind, `peerAddress` (2.3.0) is the textual IP address of the remote end, set for every
+kind, `Anonymous` included: core keys its failed-login limit on address and username. It is empty
+when there is no address (unix socket, in-process caller).
+
 Rules:
 
+- `peerAddress` MUST be an address the transport established itself: the socket's peer, or, only when
+  that peer is a loopback proxy, the address the proxy appended to its forwarding header.
 - A transport MUST pass the identity it actually established. `Anonymous` is the
   honest answer when it has none; core then refuses everything else, which is the
   intended outcome rather than a failure.
@@ -1480,6 +1486,9 @@ If an operation is async, it is exposed only as `cmd.*`.
 
 ### 2026-09-06 (later)
 
+- Contract 2.3.0: `CallerIdentity::peerAddress`, the remote end's IP address (empty when there is
+  none), so that core can limit failed logins per address (phi-core audit A8). The sidecar
+  protocol does not carry it yet: a sidecar-hosted transport reaches core with an empty address.
 - Contract 2.2.0: `onSessionsEnded(tokens)`. Core tells the transports which sessions it ended
   while their holders may still be connected - a user disabled, re-flagged or deleted, a new
   password, a session pushed out by a newer one - so a transport can close those connections
