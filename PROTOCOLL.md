@@ -398,6 +398,7 @@ Policy:
 - `cmd.host.intents.list`
 - `cmd.host.broker.credentials`
 - `cmd.host.broker.password.set`
+- `cmd.host.identity.get`
 
 ### Sync (`sync.*`)
 
@@ -563,6 +564,7 @@ Note:
 | `cmd.host.backends.list` | none | none |
 | `cmd.host.broker.credentials` | none | none |
 | `cmd.host.broker.password.set` | `name:string` (backend name) | `password:string` (empty asks for a generated one) |
+| `cmd.host.identity.get` | none | none |
 | `cmd.host.intents.list` | none | none |
 | `cmd.host.radio.probe` | `resourceId:string` | none |
 | `cmd.host.update.check` | none | none |
@@ -839,6 +841,7 @@ topic is described in phi-core's `src/core/protocol.h`.
 | `cmd.host.intents.list` | `intents: [{source, kind, id, tenant, resourceId, rule, state, backend?, note?}]` |
 | `cmd.host.broker.credentials` | `managed:bool`, `credentials: [{backend, username, password, tenant, topicPrefix}]` |
 | `cmd.host.broker.password.set` | `backend`, `username`, `password`, `restartRequired:bool` |
+| `cmd.host.identity.get` | `available:bool`, `publicKeySha256?` (64 lowercase hex, SHA-256 of the DER SubjectPublicKeyInfo of the box's https key), `code?` (`XXXX-XXXX`); any signed-in user |
 | `cmd.notifications.list` | `notifications: object[]`, `unreadCount:int` |
 | `cmd.notifications.read`, `.dismiss` | `changed:int[]`, `unreadCount:int` |
 | `cmd.transport.config.get` | `pluginType`, `base:object\|null`, `override:object\|null`, `effective:object` |
