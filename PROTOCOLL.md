@@ -337,7 +337,6 @@ Policy:
 - `cmd.device.user.update`
 - `cmd.devices.list`
 - `cmd.group.create`
-- `cmd.group.get`
 - `cmd.groups.list`
 - `cmd.host.radio.claim`
 - `cmd.host.radio.list`
@@ -361,6 +360,44 @@ Policy:
 - `cmd.users.enabled.set`
 - `cmd.users.flags.set`
 - `cmd.users.list`
+- `cmd.users.password.set`
+- `cmd.mediaPlayer.invoke`
+- `cmd.media.play`
+- `cmd.adapter.plugins.rescan`
+- `cmd.transport.config.get`
+- `cmd.transport.config.set`
+- `cmd.device.hide`
+- `cmd.automations.catalog.get`
+- `cmd.channel.history.get`
+- `cmd.notifications.list`
+- `cmd.notifications.read`
+- `cmd.notifications.dismiss`
+- `cmd.backups.list`
+- `cmd.backup.passphrase.set`
+- `cmd.backup.create`
+- `cmd.backup.read`
+- `cmd.backup.delete`
+- `cmd.backup.upload.begin`
+- `cmd.backup.upload.chunk`
+- `cmd.backup.inspect`
+- `cmd.backup.restore`
+- `cmd.room.user.update`
+- `cmd.group.user.update`
+- `cmd.scene.user.update`
+- `cmd.channel.remove`
+- `cmd.host.radio.probe`
+- `cmd.host.updates.list`
+- `cmd.host.update.run`
+- `cmd.host.update.check`
+- `cmd.host.backends.list`
+- `cmd.host.backend.create`
+- `cmd.host.backend.remove`
+- `cmd.host.backend.start`
+- `cmd.host.backend.stop`
+- `cmd.host.backend.restart`
+- `cmd.host.intents.list`
+- `cmd.host.broker.credentials`
+- `cmd.host.broker.password.set`
 
 ### Sync (`sync.*`)
 
@@ -377,6 +414,7 @@ Policy:
 - `sync.auth.login.set`
 - `sync.auth.logout.set`
 - `sync.ping.get`
+- `sync.session.touch.set`
 
 ### Event (`event.*`)
 
@@ -391,7 +429,6 @@ Policy:
 - `event.error`
 - `event.adapter.removed`
 - `event.adapter.updated`
-- `event.automation.notification`
 - `event.automations.changed`
 - `event.channel.stateChanged`
 - `event.device.added`
@@ -405,6 +442,11 @@ Policy:
 - `event.room.removed`
 - `event.room.updated`
 - `event.scene.removed`
+- `event.scene.updated`
+- `event.notification.raised`
+- `event.notification.changed`
+- `event.backup.progress`
+- `event.backup.finished`
 
 Runtime incidents:
 - `event.error` is the generic transport topic for incident-bearing runtime events
@@ -478,7 +520,6 @@ Note:
 | `cmd.floor.update` | `floorId:int` and at least one of `name`, `level`, `aliases` | `name:string`, `level:int`, `aliases:object` |
 | `cmd.floors.list` | none | none |
 | `cmd.group.create` | `name:string` | none |
-| `cmd.group.get` | `groupId:int` | none |
 | `cmd.groups.list` | none | none |
 | `cmd.room.create` | `name:string` | `roomClass:int\|string`, `floorId:int` |
 | `cmd.room.get` | `roomId:int` | none |
@@ -499,6 +540,44 @@ Note:
 | `cmd.users.enabled.set` | `userId:int`, `enabled:bool` | none |
 | `cmd.users.flags.set` | `userId:int`, `flags:int` | none |
 | `cmd.users.list` | none | none |
+| `cmd.adapter.plugins.rescan` | none | none |
+| `cmd.automations.catalog.get` | none | none |
+| `cmd.backup.create` | none | `includeHistory:bool` (default `false`) |
+| `cmd.backup.delete` | `backupId:string` | none |
+| `cmd.backup.inspect` | `backupId:string` | `passphrase:string` |
+| `cmd.backup.passphrase.set` | `passphrase:string` (at least 8 characters) | `oldPassphrase:string` (needed once a key exists) |
+| `cmd.backup.read` | `backupId:string`, `offset:int64` | `length:int64` (at most 1 MiB, also the default) |
+| `cmd.backup.restore` | `backupId:string`, `passphrase:string` | `allowOtherTenant:bool` |
+| `cmd.backup.upload.begin` | `sizeBytes:int64`, `sha256:string` (64 hex digits) | none |
+| `cmd.backup.upload.chunk` | `uploadId:string`, `offset:int64`, `data:string` (base64) | none |
+| `cmd.backups.list` | none | none |
+| `cmd.channel.history.get` | `channelId:int`, `fromMs:int64` | `toMs:int64` (default now), `maxPoints:int` |
+| `cmd.channel.remove` | `channelId:int` | none |
+| `cmd.device.hide` | `deviceId:int` | none |
+| `cmd.group.user.update` | `groupId:int` and at least one of `name`, `aliases` | `name:string`, `aliases:object` |
+| `cmd.host.backend.create` | `kind:string`, `id:string` | `resourceId:string` (for a kind that drives a radio) |
+| `cmd.host.backend.remove` | `name:string` | none |
+| `cmd.host.backend.restart` | `kind:string`, `id:string` | none |
+| `cmd.host.backend.start` | `kind:string`, `id:string` | none |
+| `cmd.host.backend.stop` | `kind:string`, `id:string` | none |
+| `cmd.host.backends.list` | none | none |
+| `cmd.host.broker.credentials` | none | none |
+| `cmd.host.broker.password.set` | `name:string` (backend name) | `password:string` (empty asks for a generated one) |
+| `cmd.host.intents.list` | none | none |
+| `cmd.host.radio.probe` | `resourceId:string` | none |
+| `cmd.host.update.check` | none | none |
+| `cmd.host.update.run` | none | none |
+| `cmd.host.updates.list` | none | none |
+| `cmd.media.play` | `deviceId:int` and one of `query:string` or `step:int` | `ask:bool` |
+| `cmd.mediaPlayer.invoke` | `deviceId:int`, `action:int` | `mediaId:string`, `mediaType:string`, `mimeType:string`, `positionMs:int64`, `enqueue:int`, `metadata:object` |
+| `cmd.notifications.dismiss` | `ids:int[]` or `all:true` | `userId:int` (trusted local callers only) |
+| `cmd.notifications.list` | none | `sinceMs:int64`, `limit:int` (1..500, default 100), `unreadOnly:bool`, `userId:int` (trusted local callers only) |
+| `cmd.notifications.read` | `ids:int[]` or `all:true` | `userId:int` (trusted local callers only) |
+| `cmd.room.user.update` | `roomId:int` and at least one of `name`, `aliases`, `roomClass`, `floorId` | `name:string`, `aliases:object`, `roomClass:int\|string`, `floorId:int` (`0` = none) |
+| `cmd.scene.user.update` | `sceneId:int` and at least one of `name`, `aliases` | `name:string`, `aliases:object` |
+| `cmd.transport.config.get` | `pluginType:string` | none |
+| `cmd.transport.config.set` | `pluginType:string`, `override:object` (the whole override) | `restart:bool` (default `true`) |
+| `cmd.users.password.set` | `userId:int` or `username:string`; `salt`, `iterations`, `storedKey`, `serverKey` | none |
 
 ### 6.4.1.0 `cmd.settings.set` validated keys (v1)
 
@@ -731,6 +810,44 @@ Migration note:
 - Adapter-bound stream requests must use `target.adapterId`.
 - Top-level `adapterId` is obsolete for `cmd.stream.start`.
 
+### 6.4.1.8 Answers of further `cmd.*` topics
+
+The fields a successful `cmd.response` carries for the topic, beside the
+common ones. A field marked `?` is not always there. The meaning of each
+topic is described in phi-core's `src/core/protocol.h`.
+
+| Topic | Answer |
+| --- | --- |
+| `cmd.adapter.plugins.rescan` | `factories` (as `cmd.adapters.factories.list`) |
+| `cmd.automations.catalog.get` | `catalogVersion:string`, `payloadTypes:string[]`, `kinds:object[]` |
+| `cmd.backups.list` | `passphraseSet:bool`, `keyId?`, `busy:bool`, `backups: [{backupId, name, sizeBytes, tsMs?, parts?: [{id, kind, includesHistory?}], error?}]` |
+| `cmd.backup.create` | `backupId` (the end arrives as `event.backup.finished`) |
+| `cmd.backup.read` | `backupId`, `offset`, `sizeBytes`, `data` (base64), `eof:bool` |
+| `cmd.backup.delete` | `backupId` |
+| `cmd.backup.upload.begin` | `uploadId` |
+| `cmd.backup.upload.chunk` | `uploadId`, `received`, `done:bool`, `backupId?` |
+| `cmd.backup.inspect` | `backupId`, `createdMs?`, `host?`, `coreVersion?`, `schemaVersion?`, `passphraseOpens:bool`, `parts: [{id, kind, tenant?, includesHistory?, opens?, manifest?, error?}]`, `applies?`, `otherTenant?`, `problem?` |
+| `cmd.channel.history.get` | `channelId`, `historyClass`, `fromMs`, `toMs`, `bucketMs`, `before?: {ts, value}`, `valueNames?`, `columns` |
+| `cmd.device.hide` | `deviceId` |
+| `cmd.host.radio.probe` | `resourceId`, `radioFamily`, `answer` (hex) |
+| `cmd.host.updates.list` | `reading:bool`, `phi: [{package, installed, candidate}]`, `others`, `listsUpdatedAt`, `updating?`, `checking?`, `updateFailed?`, `checkFailed?`, `problem?` |
+| `cmd.host.update.run`, `cmd.host.update.check` | `unit` |
+| `cmd.host.backends.list` | `kinds: [{kind, displayName}]`, `backends: [Backend]` |
+| `cmd.host.backend.create` | `backend: Backend`, `note?` |
+| `cmd.host.backend.remove` | `name`, `note?` |
+| `cmd.host.backend.start`, `.stop`, `.restart` | `backend`, `unit`, `state` |
+| `cmd.host.intents.list` | `intents: [{source, kind, id, tenant, resourceId, rule, state, backend?, note?}]` |
+| `cmd.host.broker.credentials` | `managed:bool`, `credentials: [{backend, username, password, tenant, topicPrefix}]` |
+| `cmd.host.broker.password.set` | `backend`, `username`, `password`, `restartRequired:bool` |
+| `cmd.notifications.list` | `notifications: object[]`, `unreadCount:int` |
+| `cmd.notifications.read`, `.dismiss` | `changed:int[]`, `unreadCount:int` |
+| `cmd.transport.config.get` | `pluginType`, `base:object\|null`, `override:object\|null`, `effective:object` |
+| `cmd.transport.config.set` | `pluginType`, `restarted:bool` |
+| `cmd.users.password.set` | `userId`, `username` |
+
+`Backend` is `{name, shouldRun, kind, id, resourceId, tenant, createdAt,
+installed, displayName?, unit?, dataDir?, state?}`.
+
 ### 6.4.2 `sync.*` request payload
 
 | Topic | Required payload fields | Optional payload fields |
@@ -741,6 +858,9 @@ Migration note:
 | `sync.auth.login.set` | `nonce:string`, `clientProof:string`, `clientId:string` | none |
 | `sync.auth.logout.set` | `token:string` | none |
 | `sync.ping.get` | none | none |
+| `sync.session.touch.set` | none | none |
+
+The answer to `sync.session.touch.set` carries `sessionIdleSec:int64` when sessions have an idle timeout.
 
 ### 6.4.1.2 `cmd.cron.expression.check` answer
 
@@ -1076,7 +1196,6 @@ of work.
 | `event.error` | `message:string` | `adapterId:int`, `params:any[]`, `ctx:string`, `sourceType:int`, `sourceTypeName:string`, `sourceId:string`, `level:int`, `levelName:string`, `category:int`, `categoryName:string`, `flags:int`, `flagNames:string[]`, `fields:object`, `tsMs:int64` |
 | `event.adapter.removed` | `adapter:object` | none |
 | `event.adapter.updated` | `adapter:object` | none |
-| `event.automation.notification` | `automationId:int`, `nodeId:int`, `message:string`, `payload:any`, `tsMs:int64` | none |
 | `event.automations.changed` | `automations:object[]` | none |
 | `event.channel.stateChanged` | `channelId:int`, `value:any`, `tsMs:int64` | `valueName:string` |
 | `event.device.added` | `adapter:object`, `device:object`, `channels:object[]` | none |
@@ -1090,6 +1209,11 @@ of work.
 | `event.room.removed` | `room:object` | none |
 | `event.room.updated` | `room:object` | none |
 | `event.scene.removed` | `sceneId:int` | none |
+| `event.scene.updated` | `scene:object` | none |
+| `event.notification.raised` | `id:int`, `userIds:int[]`, `severity:string`, `source:object`, `tsMs:int64` | none |
+| `event.notification.changed` | `userId:int`, `ids:int[]` | none |
+| `event.backup.progress` | `backupId:string`, `phase:string` (`snapshot`, `history`, `pack`) | none |
+| `event.backup.finished` | `backupId:string`, `ok:bool` | `sizeBytes:int64` (when `ok`), `error:string` (when not) |
 
 ### 6.4.3.0 `event.instance.changed` and what an event may carry
 
