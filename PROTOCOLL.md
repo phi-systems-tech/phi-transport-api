@@ -1487,8 +1487,8 @@ If an operation is async, it is exposed only as `cmd.*`.
 ### 2026-09-06 (later)
 
 - Contract 2.3.0: `CallerIdentity::peerAddress`, the remote end's IP address (empty when there is
-  none), so that core can limit failed logins per address (phi-core audit A8). The sidecar
-  protocol does not carry it yet: a sidecar-hosted transport reaches core with an empty address.
+  none), so that core can limit failed logins per address (phi-core audit A8). phi-core's
+  sidecar protocol carries it too.
 - Contract 2.2.0: `onSessionsEnded(tokens)`. Core tells the transports which sessions it ended
   while their holders may still be connected - a user disabled, re-flagged or deleted, a new
   password, a session pushed out by a newer one - so a transport can close those connections
